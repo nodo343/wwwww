@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>მარი &lt;3</title>
+  <style>
+    :root {
+      --bg: #200816;
+      --rose: #ff4f8b;
+      --pink: #ffd4e6;
+      --ink: #fff7fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 85%, rgba(248, 182, 207, 0.34), transparent 30%),
+        radial-gradient(circle at 84% 12%, rgba(255, 138, 179, 0.28), transparent 28%),
+        linear-gradient(180deg, #200816 0%, #351028 24%, #641842 56%, #b12c62 100%);
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 28px;
+      text-align: center;
+      isolation: isolate;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      width: min(680px, 100%);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(4rem, 14vw, 8.5rem);
+      line-height: 0.92;
+      letter-spacing: 0;
+      text-shadow: 0 10px 34px rgba(71, 7, 39, 0.55);
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .subtitle {
+      margin: 22px 0 0;
+      font-size: clamp(1.15rem, 3.5vw, 1.7rem);
+      color: var(--pink);
+    }
+
+    .message {
+      min-height: 84px;
+      margin: 32px auto 22px;
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      line-height: 1.35;
+      color: #ffffff;
+      text-wrap: balance;
+    }
+
+    .heart-button {
+      appearance: none;
+      border: 2px solid #ffd1df;
+      width: 138px;
+      height: 122px;
+      margin-top: 8px;
+      color: #fff;
+      background: transparent;
+      cursor: pointer;
+      clip-path: path("M69 118 C18 76 0 48 8 23 C15 2 40 -5 69 21 C98 -5 123 2 130 23 C138 48 120 76 69 118 Z");
+      filter: drop-shadow(0 18px 30px rgba(72, 7, 38, 0.42));
+      transform-origin: center;
+      animation: beat 1.35s ease-in-out infinite;
+    }
+
+    .heart-button:active {
+      transform: scale(0.94);
+    }
+
+    .tap {
+      margin: 14px 0 0;
+      color: #ffe8f1;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .floating-heart,
+    .sparkle {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .floating-heart {
+      color: var(--rose);
+      font-size: var(--size);
+      left: var(--x);
+      bottom: -70px;
+      opacity: 0.85;
+      animation: rise var(--speed) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    .sparkle {
+      width: 5px;
+      height: 5px;
+      left: var(--x);
+      top: var(--y);
+      border-radius: 50%;
+      background: #fff8cf;
+      animation: twinkle var(--speed) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes rise {
+      0% {
+        translate: 0 0;
+        rotate: -12deg;
+      }
+      50% {
+        translate: var(--drift) -52vh;
+      }
+      100% {
+        translate: calc(var(--drift) * -0.55) -112vh;
+        rotate: 18deg;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes beat {
+      0%, 100% { scale: 1; background: #ff4f8b; }
+      45% { scale: 1.08; background: #ff74a6; }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.45); }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="საჩუქარი მარისთვის">
+    <section class="content">
+      <h1>მარი</h1>
+      <p class="subtitle">ეს პატარა საჩუქარი შენთვისაა</p>
+      <p class="message" id="message">მარი, შენ ხარ ჩემი ყველაზე თბილი ფიქრი.</p>
+      <button class="heart-button" id="heartButton" aria-label="შემდეგი მესიჯი"></button>
+      <p class="tap">დააჭირე გულს</p>
+    </section>
+  </main>
+
+  <script>
+    const messages = [
+      "მარი, შენ ხარ ჩემი ყველაზე თბილი ფიქრი.",
+      "შენი ღიმილი მთელ დღეს მილამაზებს.",
+      "ყველა პატარა მომენტიც განსაკუთრებულია, როცა შენზე ვფიქრობ.",
+      "მარი, შენთან ერთად ყველაფერი უფრო ლამაზია.",
+      "ეს პატარა სამყარო მხოლოდ შენთვისაა. <3"
+    ];
+
+    const stage = document.querySelector(".stage");
+    const message = document.querySelector("#message");
+    const heartButton = document.querySelector("#heartButton");
+    let index = 0;
+
+    function addHeart(extra = false) {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      heart.textContent = "♥";
+      heart.style.setProperty("--x", `${Math.random() * 100}%`);
+      heart.style.setProperty("--size", `${18 + Math.random() * 34}px`);
+      heart.style.setProperty("--speed", `${7 + Math.random() * 8}s`);
+      heart.style.setProperty("--delay", extra ? "0s" : `${Math.random() * -12}s`);
+      heart.style.setProperty("--drift", `${-70 + Math.random() * 140}px`);
+      stage.appendChild(heart);
+      if (extra) {
+        window.setTimeout(() => heart.remove(), 9000);
+      }
+    }
+
+    function addSparkle() {
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      sparkle.style.setProperty("--x", `${Math.random() * 100}%`);
+      sparkle.style.setProperty("--y", `${Math.random() * 100}%`);
+      sparkle.style.setProperty("--speed", `${1.5 + Math.random() * 2.2}s`);
+      sparkle.style.setProperty("--delay", `${Math.random() * -2}s`);
+      stage.appendChild(sparkle);
+    }
+
+    heartButton.addEventListener("click", () => {
+      index = (index + 1) % messages.length;
+      message.textContent = messages[index];
+      for (let i = 0; i < 12; i += 1) {
+        addHeart(true);
+      }
+    });
+
+    for (let i = 0; i < 46; i += 1) addHeart();
+    for (let i = 0; i < 34; i += 1) addSparkle();
+  </script>
+</body>
+</html>
